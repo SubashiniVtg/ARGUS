@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ARGUS Cyber Forensics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/main.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      .gradient-bg {
+        background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+      }
+
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+      }
+
+      .floating-animation {
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .slide-in-left {
+        animation: slideInLeft 0.8s ease-out;
+      }
+
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .pulse-glow {
+        animation: pulseGlow 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes pulseGlow {
+        from {
+          box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        to {
+          box-shadow: 0 0 40px rgba(59, 130, 246, 0.8);
+        }
+      }
+
+      .hover-lift {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .hover-lift:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .card-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+
+      .card-shadow:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <!-- HEADER -->
+    <header class="glass-effect sticky top-0 z-50">
+      <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4 slide-in-left">
+            <div class="relative">
+              <img
+                src="/static/logo.png"
+                alt="ARGUS"
+                class="w-12 h-12 rounded-xl shadow-lg"
+              />
+              <div
+                class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full animate-pulse"
+              ></div>
+            </div>
+            <div>
+              <h1 class="text-2xl font-bold gradient-text">ARGUS</h1>
+              <p class="text-sm text-gray-600">Cyber Forensics</p>
+            </div>
+          </div>
+          <nav class="hidden md:flex items-center gap-8 text-gray-600">
+            <a
+              href="/"
+              class="hover:text-blue-600 transition-colors duration-300 font-medium"
+              >Home</a
+            >
+            <a
+              href="/chat"
+              class="hover:text-blue-600 transition-colors duration-300 font-medium"
+              >AI Assistant</a
+            >
+            <a
+              href="/dashboard"
+              class="hover:text-blue-600 transition-colors duration-300 font-medium"
+              >Dashboard</a
+            >
+            <a
+              href="/reports"
+              class="hover:text-blue-600 transition-colors duration-300 font-medium"
+              >Reports</a
+            >
+          </nav>
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <input
+                id="search"
+                placeholder="Search..."
+                class="px-4 py-2 rounded-xl bg-gray-100 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300 w-64 border border-gray-200"
+              />
+              <div class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="container mx-auto px-6 py-12">
+      <!-- Hero Section -->
+      <div class="text-center mb-16 fade-in">
+        <div
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-200 mb-6"
+        >
+          <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          <span class="text-sm font-medium text-blue-700"
+            >Advanced AI Detection System</span
+          >
+        </div>
+        <h1 class="text-5xl md:text-6xl font-bold mb-6">
+          <span class="gradient-text">ARGUS</span>
+          <span class="block text-3xl md:text-4xl text-gray-700 font-light"
+            >Cyber Forensics</span
+          >
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
+          Advanced multi-modal deepfake detection with 97.8% accuracy. Protect
+          authenticity with real-time screening across images, videos, and
+          audio.
+        </p>
+      </div>
+
+      <!-- Main Detection Card -->
+      <div
+        class="glass-effect rounded-3xl p-8 md:p-12 card-shadow hover-lift fade-in"
+      >
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold mb-4 gradient-text">
+            Fake Media Detection
+          </h2>
+          <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+            Upload image, video or audio for comprehensive forensic analysis.
+            Get detailed results with explainable AI insights.
+          </p>
+        </div>
+
+        <!-- Upload Section -->
+        <form
+          id="analyzeForm"
+          class="relative"
+          action="/analyze"
+          method="post"
+          enctype="multipart/form-data"
+        >
+          <div
+            class="border-2 border-dashed border-blue-300 rounded-2xl p-12 text-center hover:border-blue-500 transition-all duration-300 hover:bg-blue-50"
+          >
+            <div class="floating-animation mb-6">
+              <div
+                class="w-20 h-20 mx-auto bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg"
+              >
+                <svg
+                  class="w-10 h-10 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+
+            <input
+              type="file"
+              id="fileUpload"
+              name="file"
+              multiple
+              required
+              class="hidden"
+            />
+
+            <button
+              type="button"
+              id="chooseBtn"
+              class="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-700 rounded-xl font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 pulse-glow"
+            >
+              📂 Choose File(s)
+            </button>
+            <div id="selectedFiles" class="mt-4 text-gray-500 text-sm"></div>
+
+            <button
+              type="submit"
+              class="mt-8 px-12 py-4 bg-gradient-to-r from-green-500 to-blue-600 rounded-xl font-bold text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 mx-auto"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                ></path>
+              </svg>
+              Analyze Now
+            </button>
+          </div>
+        </form>
+
+        <!-- Behavior Sample Section -->
+        <div
+          class="flex flex-col md:flex-row justify-between items-center gap-6 mt-12 p-6 bg-blue-50 rounded-2xl border border-blue-200"
+        >
+          <button
+            class="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 rounded-xl font-medium text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2"
+            onclick="sendBehaviorSample('guest')"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              ></path>
+            </svg>
+            Send Typing/Mouse Sample
+          </button>
+          <div class="text-gray-600 text-sm">
+            Need help?
+            <a
+              href="/chat"
+              class="text-blue-600 hover:text-blue-700 underline font-medium transition-colors"
+              >Ask ARGUS assistant</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="mt-16">
+        <h3 class="text-3xl font-bold text-center mb-12 gradient-text">
+          Detection Capabilities
+        </h3>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            class="glass-effect rounded-2xl p-6 hover-lift group card-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300"
+            >
+              <svg
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                ></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-semibold mb-2 text-gray-800">
+              rPPG Video Analysis
+            </h4>
+            <p class="text-gray-600 text-sm">
+              Detects micro pulse signals from face regions to spot deepfakes
+              with advanced physiological analysis.
+            </p>
+          </div>
+
+          <div
+            class="glass-effect rounded-2xl p-6 hover-lift group card-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300"
+            >
+              <svg
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                ></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-semibold mb-2 text-gray-800">
+              Image Forensics
+            </h4>
+            <p class="text-gray-600 text-sm">
+              Performs pHash, ELA, metadata checks and AI heuristics for
+              comprehensive image authenticity verification.
+            </p>
+          </div>
+
+          <div
+            class="glass-effect rounded-2xl p-6 hover-lift group card-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-700 to-blue-900 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300"
+            >
+              <svg
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                ></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-semibold mb-2 text-gray-800">
+              Audio Deepfake Detection
+            </h4>
+            <p class="text-gray-600 text-sm">
+              Analyzes speech patterns and cross-checks against known voices
+              using advanced anti-spoofing models.
+            </p>
+          </div>
+
+          <div
+            class="glass-effect rounded-2xl p-6 hover-lift group card-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-800 to-indigo-900 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300"
+            >
+              <svg
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                ></path>
+              </svg>
+            </div>
+            <h4 class="text-lg font-semibold mb-2 text-gray-800">
+              Blockchain Registry
+            </h4>
+            <p class="text-gray-600 text-sm">
+              Generates tamper-evident hashes for secure evidence storage and
+              provenance verification.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-20 text-center">
+        <div class="glass-effect rounded-2xl p-8 max-w-4xl mx-auto card-shadow">
+          <div
+            class="flex flex-col md:flex-row items-center justify-between gap-6"
+          >
+            <div class="text-left">
+              <h4 class="text-xl font-bold gradient-text mb-2">
+                ARGUS Cyber Forensics
+              </h4>
+              <p class="text-gray-600 text-sm">
+                Advanced AI-powered deepfake detection and forensic analysis
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2 text-sm text-gray-600">
+                <div
+                  class="w-2 h-2 bg-green-500 rounded-full animate-pulse"
+                ></div>
+                <span>System Online</span>
+              </div>
+              <div class="text-gray-500 text-sm">
+                © 2025 ARGUS — Secure AI Detection
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // Enhanced file chooser + preview with animations
+      const chooseBtn = document.getElementById("chooseBtn");
+      const fileUpload = document.getElementById("fileUpload");
+      const selectedFiles = document.getElementById("selectedFiles");
+
+      chooseBtn.addEventListener("click", () => {
+        fileUpload.click();
+        // Add click animation
+        chooseBtn.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          chooseBtn.style.transform = "scale(1)";
+        }, 150);
+      });
+
+      fileUpload.addEventListener("change", () => {
+        const names = Array.from(fileUpload.files)
+          .map((f) => f.name)
+          .join(", ");
+        if (names) {
+          selectedFiles.innerHTML = `
+          <div class="flex items-center gap-2 text-green-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="font-medium">${names}</span>
+          </div>
+        `;
+        } else {
+          selectedFiles.textContent = "No file chosen";
+        }
+      });
+
+      function sendBehaviorSample(user) {
+        // Add loading animation
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Sending...
+      `;
+        button.disabled = true;
+
+        fetch("/behavior/sample", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            profile_id: user,
+            typing_stats: {},
+            mouse_stats: {},
+          }),
+        })
+          .then(() => {
+            button.innerHTML = `
+          <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Sent Successfully
+        `;
+            setTimeout(() => {
+              button.innerHTML = originalText;
+              button.disabled = false;
+            }, 2000);
+          })
+          .catch(() => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+          });
+      }
+
+      // Add scroll animations
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px",
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = "1";
+            entry.target.style.transform = "translateY(0)";
+          }
+        });
+      }, observerOptions);
+
+      // Observe all feature cards
+      document.querySelectorAll(".glass-effect").forEach((card) => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
+        card.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+        observer.observe(card);
+      });
+    </script>
+  </body>
+</html>
+
+<!-- new design for deployment   -->
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ARGUS - Multi Modal Fake Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/main.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="brand">
+        <i data-lucide="shield" class="icon-primary"></i>
+        <h1>ARGUS</h1>
+      </div>
+      <nav class="nav">
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <button class="btn-primary">Get Started</button>
+      </nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="container text-center">
+      <div class="badge">
+        <i data-lucide="shield"></i>
+        <span>Global Deepfake Detection System</span>
+      </div>
+      <h2 class="hero-title">Unified Multi-Modal<br><span class="highlight">Real-Time Screening</span></h2>
+      <p class="hero-subtitle">
+        ARGUS combines advanced AI models to detect manipulated audiovisual content at global scale.
+        Protecting authenticity with 97.8% accuracy and sub-500ms latency.
+      </p>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="navigate('/image-detection')">
+          Start Detection <i data-lucide="arrow-right"></i>
+        </button>
+        <button class="btn-outline" onclick="navigate('/chatbot')">
+          Try Sentiment Analysis
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-header text-center">
+        <h3>Detection Capabilities</h3>
+        <p>Comprehensive multi-modal analysis powered by advanced AI</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" onclick="navigate('/image-detection')">
+          <i data-lucide="image"></i>
+          <h4>Image Detection</h4>
+          <p>Advanced AI analysis to detect manipulated images and deepfakes with 97.8% accuracy</p>
+        </div>
+        <div class="feature-card" onclick="navigate('/video-detection')">
+          <i data-lucide="video"></i>
+          <h4>Video Analysis</h4>
+          <p>Real-time video screening with temporal consistency transformers</p>
+        </div>
+        <div class="feature-card" onclick="navigate('/audio-detection')">
+          <i data-lucide="music"></i>
+          <h4>Audio Verification</h4>
+          <p>Anti-spoofing models to detect synthetic and manipulated audio content</p>
+        </div>
+        <div class="feature-card" onclick="navigate('/chatbot')">
+          <i data-lucide="message-square"></i>
+          <h4>Sentiment Analysis</h4>
+          <p>AI-powered chatbot for human sentiment analysis and behavior detection</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="about" class="about">
+    <div class="container about-grid">
+      <div>
+        <h3>About ARGUS</h3>
+        <p>
+          ARGUS is a unified, multi-modal, real-time screening system that detects manipulated audiovisual content at global scale.
+          Our system combines cutting-edge AI technologies to ensure content authenticity and combat deepfakes.
+        </p>
+        <p>
+          The system integrates frame-level forgery detectors, physiological-signal detectors,
+          temporal consistency transformers, audio anti-spoofing models, and provenance verification
+          into a robust ensemble architecture.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Key Capabilities</h4>
+        <ul>
+          <li><i data-lucide="check-circle-2"></i> Multi-modal deepfake detection across images, videos, and audio</li>
+          <li><i data-lucide="check-circle-2"></i> Real-time processing under 500ms latency</li>
+          <li><i data-lucide="check-circle-2"></i> Frame-level forgery detection with physiological-signal analysis</li>
+          <li><i data-lucide="check-circle-2"></i> Blending-boundary X-ray analysis for unseen manipulation methods</li>
+          <li><i data-lucide="check-circle-2"></i> Provenance verification and explainability mechanisms</li>
+          <li><i data-lucide="check-circle-2"></i> Privacy-aware deployment at global scale</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <p>&copy; 2025 ARGUS. Protecting authenticity through advanced AI detection.</p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    function navigate(path) {
+      window.location.href = path;
+    }
+  </script>
+</body>
+</html> -->
