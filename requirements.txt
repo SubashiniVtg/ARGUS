@@ -22,4 +22,8 @@ imagehash
 joblib
 speechrecognition        # optional for STT
 webrtcvad                # optional
+face-recognition         # for face detection and recognition
+pytesseract             # for OCR and document analysis
+seaborn                 # for enhanced visualizations
+requests                # for API calls
 
