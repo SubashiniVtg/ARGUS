@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, jsonify, send_from_directory
+from flask import Flask, request, render_template, jsonify, send_from_directory,send_file
 from pathlib import Path
 import uuid, os
 import numpy as np
@@ -7,7 +7,9 @@ from src.fake_document_detection import detect_fake_document
 from pdf2image import convert_from_path
 from src.detectors.document_detector import convert_document_to_image
 from docx import Document
-from PIL import Image
+from PIL import Image, ImageDraw
+from docx import Document
+from datetime import datetime, timedelta
 # ---- Import project modules ----
 from src.chatbot import chat_receive_dynamic, get_chat_history
 from src.audio_emotion import analyze_audio_emotion, transcribe_audio
@@ -24,7 +26,10 @@ from src.factcheck import check_claims
 from src.voice_face_identity import check_voice_face_identity
 from src.explainable_output import generate_explainable_output
 from src.consistency_check import check_modality_consistency
-from src.fake_document_detection import detect_fake_document
+
+
+
+
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
 
@@ -126,6 +131,140 @@ def chat_answer_audio():
     return jsonify(result)
 
 
+# @app.route("/analyze", methods=["POST"])
+# def analyze():
+#     files = list(request.files.getlist("file"))
+#     results = []
+
+#     for f in files:
+#         if not f:
+#             continue
+
+#         filename = str(uuid.uuid4())[:8] + "_" + secure_filename(f.filename)
+#         dest = UPLOAD_DIR / filename
+#         f.save(dest)
+
+#         file_ext = f.filename.lower().split('.')[-1] if '.' in f.filename else ''
+#         file_type = (
+#             'image' if file_ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'webp'] else
+#             'audio' if file_ext in ['wav', 'mp3', 'm4a', 'flac', 'aac', 'ogg', 'wma'] else
+#             'video' if file_ext in ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm', 'm4v'] else
+#             'document' if file_ext in ['pdf', 'doc', 'docx', 'txt', 'rtf'] else
+#             'unknown'
+#         )
+
+#         basic_analysis = {'type': file_type, 'faces': []}
+
+#         try:
+#             if file_type == 'image':
+#                 basic_analysis = detect_image(str(dest), str(OUT_DIR))
+#                 basic_analysis['preview_image'] = f"/uploads/{filename}"
+#                 basic_analysis['thumbnail'] = f"/uploads/{filename}"
+
+#             elif file_type == 'video':
+#                 basic_analysis = detect_video(str(dest), str(OUT_DIR))
+
+#             elif file_type == 'audio':
+#                 basic_analysis = detect_audio(str(dest), str(OUT_DIR))
+
+#             elif file_type == 'document':
+#                 img_path = None
+#                 if file_ext == 'pdf':
+#                     images = convert_from_path(dest, dpi=200, first_page=1, last_page=1)
+#                     img_path = OUT_DIR / f"{filename}_page1.jpg"
+#                     images[0].save(img_path, "JPEG")
+#                 elif file_ext == 'docx':
+#                     doc = Document(dest)
+#                     text = "\n".join([p.text for p in doc.paragraphs])
+#                     img = Image.new("RGB", (1000, 1200), color="white")
+#                     from PIL import ImageDraw
+#                     draw = ImageDraw.Draw(img)
+#                     draw.text((20, 20), text[:2000], fill="black")
+#                     img_path = OUT_DIR / f"{filename}_preview.jpg"
+#                     img.save(img_path)
+
+#                 if img_path and os.path.exists(img_path):
+#                     doc_analysis = detect_fake_document(str(img_path))
+#                     basic_analysis.update(doc_analysis)
+#                     basic_analysis['preview_image'] = str(img_path)
+#                     basic_analysis['thumbnail'] = str(img_path)
+#                 else:
+#                     basic_analysis['explanation'] = "Document could not be converted to image for analysis."
+            
+#         except Exception as e:
+#             basic_analysis['error'] = f"Error analyzing {file_type}: {str(e)}"
+#             print(f"Error in {file_type} detection: {e}")
+
+#         enhanced_results = {}
+#         try:
+#             if file_type == 'image':
+#                 enhanced_results['explainable_output'] = generate_explainable_output(
+#                     str(dest), 'image', basic_analysis, str(OUT_DIR)
+#                 )
+
+#             elif file_type == 'audio':
+#                 enhanced_results['audio_emotion'] = analyze_audio_emotion(str(dest))
+#                 enhanced_results['voice_stress'] = voice_stress_score(str(dest))
+#                 enhanced_results['explainable_output'] = generate_explainable_output(
+#                     str(dest), 'audio', basic_analysis, str(OUT_DIR)
+#                 )
+
+#             elif file_type == 'video':
+#                 enhanced_results['lip_sync'] = lip_sync_score(str(dest), str(dest))
+#                 enhanced_results['explainable_output'] = generate_explainable_output(
+#                     str(dest), 'video', basic_analysis, str(OUT_DIR)
+#                 )
+
+#             elif file_type == 'document' and basic_analysis.get('preview_image'):
+#                 enhanced_results['explainable_output'] = generate_explainable_output(
+#                     basic_analysis['preview_image'], 'document', basic_analysis, str(OUT_DIR)
+#                 )
+
+#         except Exception as e:
+#             enhanced_results['error'] = str(e)
+#             print(f"Error in enhanced results: {e}")
+
+#         # Safe final result for template
+#         final_result = {
+#             'file_path': str(dest),
+#             'file_type': file_type,
+#             'filename': filename,
+#             'preview_image': basic_analysis.get('preview_image'),
+#             'thumbnail': basic_analysis.get('thumbnail'),
+#             'prediction': basic_analysis.get('prediction', 'N/A'),
+#             'confidence': basic_analysis.get('confidence', 0),
+#             'metadata': basic_analysis.get('metadata'),
+#             'score': basic_analysis.get('score', 0),
+#             'ai_prob': basic_analysis.get('ai_prob', 0),
+#             'text_tamper': basic_analysis.get('text_tamper'),
+#             'metadata_tamper': basic_analysis.get('metadata_tamper'),
+#             'heatmap_image': basic_analysis.get('heatmap_image'),
+#             'heatmap_overlay': basic_analysis.get('heatmap_overlay'),
+#             'heatmap_data': basic_analysis.get('heatmap_data'),
+#             'ocr_text': basic_analysis.get('ocr_text'),
+#             'sharpness': basic_analysis.get('sharpness'),
+#             'high_freq_energy': basic_analysis.get('high_freq_energy'),
+#             'faces': basic_analysis.get('faces', []),
+#             'faces_boxed': basic_analysis.get('faces_boxed'),
+#             'frame_scores': basic_analysis.get('frame_scores', []),
+#             'frame_labels': basic_analysis.get('frame_labels', []),
+#             'explanation': basic_analysis.get('explanation', 'No explanation available.'),
+#             'summary': basic_analysis.get('summary', 'No summary available.'),
+#             'explainable_output': enhanced_results.get('explainable_output'),
+#             'error': basic_analysis.get('error') or enhanced_results.get('error')
+#         }
+
+#         results.append(final_result)
+
+#     if results:
+#         return render_template("result.html", result=results[0])
+#     else:
+#         return "No valid file uploaded", 400
+
+
+
+POPPLER_PATH = r"C:\Users\jc user\Downloads\poppler-windows-25.07.0-0\Library\bin"
+
 @app.route("/analyze", methods=["POST"])
 def analyze():
     files = list(request.files.getlist("file"))
@@ -137,6 +276,7 @@ def analyze():
 
         filename = str(uuid.uuid4())[:8] + "_" + secure_filename(f.filename)
         dest = UPLOAD_DIR / filename
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
         f.save(dest)
 
         file_ext = f.filename.lower().split('.')[-1] if '.' in f.filename else ''
@@ -153,8 +293,8 @@ def analyze():
         try:
             if file_type == 'image':
                 basic_analysis = detect_image(str(dest), str(OUT_DIR))
-                basic_analysis['thumbnail'] = f"/uploads/{filename}"       # ✅ show uploaded image
-                basic_analysis['preview_image'] = f"/uploads/{filename}" 
+                basic_analysis['preview_image'] = f"/uploads/{filename}"
+                basic_analysis['thumbnail'] = f"/uploads/{filename}"
 
             elif file_type == 'video':
                 basic_analysis = detect_video(str(dest), str(OUT_DIR))
@@ -163,67 +303,59 @@ def analyze():
                 basic_analysis = detect_audio(str(dest), str(OUT_DIR))
 
             elif file_type == 'document':
-                img_path = convert_document_to_image(dest)
-                if img_path and os.path.exists(img_path):
-                   doc_analysis = detect_fake_document(str(img_path))
-                   basic_analysis.update(doc_analysis)
-                   basic_analysis['preview_image'] = f"/outputs/{img_path.name}"  # ✅ document preview
-                   basic_analysis['thumbnail'] = f"/outputs/{img_path.name}"       # ✅ to show same preview
-                 
-                #  if 'thumbnail' not in basic_analysis:
-                #        basic_analysis['thumbnail'] = None
-                # if 'preview_image' not in basic_analysis:
-                #    basic_analysis['preview_image'] = None
-
-
-
-                # Convert to image if PDF/DOCX
                 img_path = None
-                if file_ext == 'pdf':
-                    images = convert_from_path(dest, dpi=200, first_page=1, last_page=1)
-                    img_path = OUT_DIR / f"{filename}_page1.jpg"
-                    images[0].save(img_path, "JPEG")
-                elif file_ext == 'docx':
-                    # Convert DOCX text to an image (simple text preview)
-                    doc = Document(dest)
-                    text = "\n".join([p.text for p in doc.paragraphs])
-                    img = Image.new("RGB", (1000, 1200), color="white")
-                    from PIL import ImageDraw
-                    draw = ImageDraw.Draw(img)
-                    draw.text((20, 20), text[:2000], fill="black")
-                    img_path = OUT_DIR / f"{filename}_preview.jpg"
-                    img.save(img_path)
+                try:
+                    if file_ext == 'pdf':
+                        images = convert_from_path(dest, dpi=200, first_page=1, last_page=1, poppler_path=POPPLER_PATH)
+                        img_path = OUT_DIR / f"{filename}_page1.jpg"
+                        OUT_DIR.mkdir(parents=True, exist_ok=True)
+                        images[0].save(img_path, "JPEG")
 
-                if img_path and os.path.exists(img_path):
-                    doc_analysis = detect_fake_document(str(img_path))
-                    basic_analysis.update(doc_analysis)
-                    basic_analysis['preview_image'] = str(img_path)
-                    print(f"Document analysis completed: {doc_analysis}")
-                else:
-                    basic_analysis['explanation'] = "Document could not be converted to image for analysis."
+                    elif file_ext == 'docx':
+                        doc = Document(dest)
+                        text = "\n".join([p.text for p in doc.paragraphs])
+                        img = Image.new("RGB", (1000, 1200), color="white")
+                        draw = ImageDraw.Draw(img)
+                        draw.text((20, 20), text[:2000], fill="black")
+                        img_path = OUT_DIR / f"{filename}_preview.jpg"
+                        OUT_DIR.mkdir(parents=True, exist_ok=True)
+                        img.save(img_path)
 
-            else:
-                basic_analysis['explanation'] = "Unsupported file type."
+                    if img_path and os.path.exists(img_path):
+                        doc_analysis = detect_fake_document(str(img_path))
+                        basic_analysis.update(doc_analysis)
+                        basic_analysis['preview_image'] = str(img_path)
+                        basic_analysis['thumbnail'] = str(img_path)
+                    else:
+                        basic_analysis['explanation'] = "Document could not be converted to image for analysis."
+
+                except Exception as e:
+                    basic_analysis['explanation'] = f"PDF conversion failed: {e}"
 
         except Exception as e:
             basic_analysis['error'] = f"Error analyzing {file_type}: {str(e)}"
             print(f"Error in {file_type} detection: {e}")
 
-        # Enhanced results
+        # Enhanced results (explainable outputs, emotions, lip-sync)
         enhanced_results = {}
         try:
             if file_type == 'image':
-                enhanced_results['provenance'] = comprehensive_provenance_check(str(dest))
-                enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'image', basic_analysis, str(OUT_DIR))
+                enhanced_results['explainable_output'] = generate_explainable_output(
+                    str(dest), 'image', basic_analysis, str(OUT_DIR)
+                )
 
             elif file_type == 'audio':
                 enhanced_results['audio_emotion'] = analyze_audio_emotion(str(dest))
                 enhanced_results['voice_stress'] = voice_stress_score(str(dest))
-                enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'audio', basic_analysis, str(OUT_DIR))
+                enhanced_results['explainable_output'] = generate_explainable_output(
+                    str(dest), 'audio', basic_analysis, str(OUT_DIR)
+                )
 
             elif file_type == 'video':
                 enhanced_results['lip_sync'] = lip_sync_score(str(dest), str(dest))
-                enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'video', basic_analysis, str(OUT_DIR))
+                enhanced_results['explainable_output'] = generate_explainable_output(
+                    str(dest), 'video', basic_analysis, str(OUT_DIR)
+                )
 
             elif file_type == 'document' and basic_analysis.get('preview_image'):
                 enhanced_results['explainable_output'] = generate_explainable_output(
@@ -234,191 +366,52 @@ def analyze():
             enhanced_results['error'] = str(e)
             print(f"Error in enhanced results: {e}")
 
-        # Merge results
+        # Safe final result for template
         final_result = {
             'file_path': str(dest),
             'file_type': file_type,
             'filename': filename,
-            **basic_analysis,
-            **enhanced_results
+            'preview_image': basic_analysis.get('preview_image'),
+            'thumbnail': basic_analysis.get('thumbnail'),
+            'prediction': basic_analysis.get('prediction', 'N/A'),
+            'confidence': basic_analysis.get('confidence', 0),
+            'metadata': basic_analysis.get('metadata'),
+            'score': basic_analysis.get('score', 0),
+            'ai_prob': basic_analysis.get('ai_prob', 0),
+            'text_tamper': basic_analysis.get('text_tamper'),
+            'metadata_tamper': basic_analysis.get('metadata_tamper'),
+            'heatmap_image': basic_analysis.get('heatmap_image'),
+            'heatmap_overlay': basic_analysis.get('heatmap_overlay'),
+            'heatmap_data': basic_analysis.get('heatmap_data'),
+            'ocr_text': basic_analysis.get('ocr_text'),
+            'sharpness': basic_analysis.get('sharpness'),
+            'high_freq_energy': basic_analysis.get('high_freq_energy'),
+            'faces': basic_analysis.get('faces', []),
+            'faces_boxed': basic_analysis.get('faces_boxed'),
+            'frame_scores': basic_analysis.get('frame_scores', []),
+            'frame_labels': basic_analysis.get('frame_labels', []),
+            'explanation': basic_analysis.get('explanation', 'No explanation available.'),
+            'summary': basic_analysis.get('summary', 'No summary available.'),
+            'explainable_output': enhanced_results.get('explainable_output'),
+            'error': basic_analysis.get('error') or enhanced_results.get('error')
         }
+
         results.append(final_result)
 
     if results:
         return render_template("result.html", result=results[0])
     else:
         return "No valid file uploaded", 400
-    
-# @app.route("/analyze", methods=["POST"])
-# def analyze():
-#     files = list(request.files.getlist("file"))
-#     results = []
 
-#     for f in files:
-#         if not f:
-#             continue
 
-#         # Save uploaded file
-#         filename = str(uuid.uuid4())[:8] + "_" + secure_filename(f.filename)
-#         dest = UPLOAD_DIR / filename
-#         f.save(dest)
 
-#         # Determine file type
-#         file_ext = f.filename.lower().split('.')[-1] if '.' in f.filename else ''
-#         file_type = 'image' if file_ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff', 'webp'] else \
-#                    'audio' if file_ext in ['wav', 'mp3', 'm4a', 'flac', 'aac', 'ogg', 'wma'] else \
-#                    'video' if file_ext in ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm', 'm4v'] else \
-#                    'document' if file_ext in ['pdf', 'doc', 'docx', 'txt', 'rtf'] else 'unknown'
 
-#         # Run basic detection based on file type
-#         try:
-#             if file_type == 'image':
-#                 basic_analysis = detect_image(str(dest), str(OUT_DIR))
-#                 print(f"Image analysis completed: {basic_analysis}")  # Debug output
-#             elif file_type == 'video':
-#                 basic_analysis = detect_video(str(dest), str(OUT_DIR))
-#                 print(f"Video analysis completed: {basic_analysis}")  # Debug output
-#             elif file_type == 'audio':
-#                 basic_analysis = detect_audio(str(dest), str(OUT_DIR))
-#                 print(f"Audio analysis completed: {basic_analysis}")  # Debug output
-#             # elif file_type == 'document':
-#             #     # For documents, we'll do basic analysis and fake document detection
-#             #     basic_analysis = {
-#             #         'type': 'document',
-#             #         'ai_prob': 0.5,
-#             #         'score': 0.5,
-#             #         'explanation': 'Document uploaded for analysis'
-#             #     }
-#             elif file_type == 'document':
-#                 doc_analysis = detect_fake_document(str(dest))
-#                 basic_analysis.update(doc_analysis)
-
-#                 try:
-#                     doc_analysis = detect_fake_document(str(dest))
-#                     basic_analysis.update(doc_analysis)
-#                     print(f"Document analysis completed: {doc_analysis}")  # Debug output
-#                 except Exception as e:
-#                     print(f"Error in document analysis: {e}")
-#                     basic_analysis['error'] = str(e)
-#             else:
-#                 basic_analysis = {'type': file_type, 'faces': []}
-#         except Exception as e:
-#             print(f"Error in {file_type} detection: {e}")  # Debug output
-#             basic_analysis = {
-#                 'type': file_type, 
-#                 'faces': [], 
-#                 'ai_prob': 0.5, 
-#                 'score': 0.5, 
-#                 'sharpness': 0, 
-#                 'high_freq_energy': 0,
-#                 'explanation': f"Error analyzing {file_type}: {str(e)}"
-#             }
-
-#         # Initialize enhanced results
-#         enhanced_results = {}
-
-#         if file_type == 'image':
-#             enhanced_results['image_analysis'] = basic_analysis
-#             # Fake document detection
-#             try:
-#                 enhanced_results['document_analysis'] = detect_fake_document(str(dest))
-#             except Exception as e:
-#                 enhanced_results['document_analysis'] = {'error': str(e)}
-#             # Provenance check
-#             try:
-#                 enhanced_results['provenance'] = comprehensive_provenance_check(str(dest))
-#             except Exception as e:
-#                 enhanced_results['provenance'] = {'error': str(e)}
-#             # Explainable output
-#             try:
-#                 enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'image', basic_analysis, str(OUT_DIR))
-#             except Exception as e:
-#                 enhanced_results['explainable_output'] = {'error': str(e)}
-#         elif file_type == 'audio':
-#             # Audio-specific analysis
-#             try:
-#                 enhanced_results['audio_emotion'] = analyze_audio_emotion(str(dest))
-#             except Exception as e:
-#                 enhanced_results['audio_emotion'] = {'error': str(e)}
-#             try:
-#                 enhanced_results['voice_stress'] = voice_stress_score(str(dest))
-#             except Exception as e:
-#                 enhanced_results['voice_stress'] = {'error': str(e)}
-#             try:
-#                 enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'audio', basic_analysis, str(OUT_DIR))
-#             except Exception as e:
-#                 enhanced_results['explainable_output'] = {'error': str(e)}
-#         elif file_type == 'video':
-#             # Video-specific analysis
-#             try:
-#                 enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'video', basic_analysis, str(OUT_DIR))
-#             except Exception as e:
-#                 enhanced_results['explainable_output'] = {'error': str(e)}
-#             # Additional video analysis
-#             try:
-#                 enhanced_results['lip_sync'] = lip_sync_score(str(dest), str(dest))  # Basic lip sync check
-#             except Exception as e:
-#                 enhanced_results['lip_sync'] = {'error': str(e)}
-#         elif file_type == 'document':
-#             # Document-specific analysis
-#             try:
-#                 enhanced_results['document_analysis'] = detect_fake_document(str(dest))
-#             except Exception as e:
-#                 enhanced_results['document_analysis'] = {'error': str(e)}
-#             try:
-#                 enhanced_results['explainable_output'] = generate_explainable_output(str(dest), 'document', basic_analysis, str(OUT_DIR))
-#             except Exception as e:
-#                 enhanced_results['explainable_output'] = {'error': str(e)}
-#         elif file_type == 'unknown':
-#             # Document analysis for unknown file types
-#             try:
-#                 enhanced_results['document_analysis'] = detect_fake_document(str(dest))
-#             except Exception as e:
-#                 enhanced_results['document_analysis'] = {'error': str(e)}
-
-#         # Cross-modal consistency
-#         text_input = request.form.get('text', '')
-#         if text_input:
-#             try:
-#                 enhanced_results['consistency_check'] = check_modality_consistency(text_input, str(dest), file_type)
-#             except Exception as e:
-#                 enhanced_results['consistency_check'] = {'error': str(e)}
-
-#         # --- Prepare final result with safe defaults ---
-#         final_result = {
-#             'file_path': str(dest),
-#             'file_type': file_type,
-#             'filename': filename,
-#             'basic_analysis': basic_analysis,
-#             **enhanced_results,
-#             # Safe top-level fields
-#             'ai_prob': basic_analysis.get('ai_prob') or 0,
-#             'score': basic_analysis.get('score') or 0,
-#             'sharpness': basic_analysis.get('sharpness') or 0,
-#             'high_freq_energy': basic_analysis.get('high_freq_energy') or 0,
-#             'faces': basic_analysis.get('faces') or [],
-#             'faces_boxed': basic_analysis.get('faces_boxed') or None,
-#             'face_count': len(basic_analysis.get('faces') or []),
-#             'heatmap_data': basic_analysis.get('heatmap_data') or None,
-#             'heatmap_overlay': basic_analysis.get('heatmap_overlay') or None,
-#             'thumbnail': basic_analysis.get('thumbnail') or (f"/uploads/{filename}" if file_type == 'image' else None),
-#             'explanation': basic_analysis.get('explanation') or "No explanation available.",
-#             # Additional fields for different file types
-#             'duration': basic_analysis.get('duration') or 0,
-#             'sample_rate': basic_analysis.get('sample_rate') or 0,
-#             'frame_count': basic_analysis.get('frame_count') or 0,
-#             'plot': basic_analysis.get('plot') or None,
-#             'spec_plot': basic_analysis.get('spec_plot') or None,
-#             'sample_frame': basic_analysis.get('sample_frame') or None
-#         }
-
-#         results.append(final_result)
-
-#     if results:
-#         # Render only the first file for simplicity
-#         return render_template("result.html", result=results[0])
-#     else:
-#         return "No valid file uploaded", 400
+@app.route("/download_ocr/<filename>")
+def download_ocr(filename):
+    ocr_file_path = OCR_DIR / f"{filename}_ocr.txt"
+    if os.path.exists(ocr_file_path):
+        return send_file(ocr_file_path, as_attachment=True)
+    return "OCR file not available", 404
 
 # -------------------------
 # HISTORY ENDPOINT

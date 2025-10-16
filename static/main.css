@@ -19,6 +19,7 @@ body {
   color: var(--text);
   line-height: 1.6;
 }
+body, html { overflow-x: hidden !important; }
 
 .app-header {
   background: var(--primary);

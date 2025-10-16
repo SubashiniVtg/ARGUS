@@ -1,1174 +1,603 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>ARGUS — Analysis Result</title>
-    <link rel="stylesheet" href="/static/main.css" />
-    <style>
-      body {
-        font-family: "Segoe UI", sans-serif;
-        background: #f8fafc;
-      }
-      .container {
-        max-width: 1100px;
-        margin: 2rem auto;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        padding: 2rem;
-      }
-      img.preview {
-        width: 100%;
-        border-radius: 10px;
-        margin-top: 10px;
-      }
-      .score {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #1e3a8a;
-      }
-      .tag {
-        display: inline-block;
-        background: #e2e8f0;
-        color: #1e293b;
-        border-radius: 6px;
-        padding: 4px 8px;
-        margin: 2px;
-        font-size: 0.85rem;
-      }
-      .heatmap img {
-        border-radius: 10px;
-        border: 1px solid #ddd;
-        margin-top: 10px;
-      }
-      .section {
-        margin-top: 2rem;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>ARGUS — Analysis Result</h1>
-
-      {% if result %}
-        <h2>File: {{ result.filename }}</h2>
-        <p>Detected Type: {{ result.file_type|title }}</p>
-
-        {% if result.thumbnail %}
-          <img src="{{ result.thumbnail }}" alt="Preview" class="preview" />
-        {% endif %}
-
-        <div class="section">
-          <h3>Detection Summary</h3>
-          <p class="score">
-            Score: {% if result.score is defined %} {{ (result.score * 100)|round(2) }}% {% else %} N/A {% endif %}
-          </p>
-          <p>{{ result.explanation|default("No explanation available.") }}</p>
-        </div>
-
-        {% if result.file_type == 'document' %}
-          <div class="section">
-            <h3>Document Forgery Analysis</h3>
-
-            {% if result.text_tampering %}
-              <div><span class="tag">Text Tampering Detected</span></div>
-            {% endif %}
-
-            {% if result.metadata_tampering %}
-              <div><span class="tag">Metadata Manipulated</span></div>
-            {% endif %}
-
-            {% if result.ocr_text %}
-              <div class="mt-2">
-                <h4>Extracted Text (OCR):</h4>
-                <pre class="bg-gray-50 rounded p-2 text-sm">{{ result.ocr_text[:1000] }}</pre>
-              </div>
-            {% endif %}
-
-            {% if result.heatmap_overlay %}
-              <div class="heatmap mt-3">
-                <h4>Forgery Heatmap:</h4>
-                <img src="{{ result.heatmap_overlay }}" alt="Heatmap" />
-              </div>
-            {% endif %}
-          </div>
-
-        {% elif result.file_type == 'image' %}
-          <div class="section">
-            <h3>Image Analysis</h3>
-            {% if result.faces_boxed %}
-              <img src="{{ result.faces_boxed }}" alt="Detected Faces" class="preview" />
-            {% endif %}
-            {% if result.heatmap_overlay %}
-              <img src="{{ result.heatmap_overlay }}" alt="Heatmap" class="preview" />
-            {% endif %}
-          </div>
-
-        {% elif result.file_type == 'audio' %}
-          <div class="section">
-            <h3>Audio Analysis</h3>
-            {% if result.plot %}
-              <img src="{{ result.plot }}" alt="Waveform" class="preview" />
-            {% endif %}
-            {% if result.spec_plot %}
-              <img src="{{ result.spec_plot }}" alt="Spectrogram" class="preview" />
-            {% endif %}
-          </div>
-
-        {% elif result.file_type == 'video' %}
-          <div class="section">
-            <h3>Video Analysis</h3>
-            {% if result.sample_frame %}
-              <img src="{{ result.sample_frame }}" alt="Sample Frame" class="preview" />
-            {% endif %}
-            {% if result.heatmap_overlay %}
-              <img src="{{ result.heatmap_overlay }}" alt="Heatmap" class="preview" />
-            {% endif %}
-          </div>
-        {% endif %}
-
-        <div class="section">
-          <h3>Detailed Analysis Data</h3>
-          <pre class="bg-gray-50 rounded p-3 text-xs overflow-x-auto">{{ result|tojson(indent=2) }}</pre>
-        </div>
-
-      {% else %}
-        <p>No result found.</p>
-      {% endif %}
-
-      <div class="section">
-        <a href="/" style="text-decoration: none">
-          <button
-            style="
-              padding: 10px 18px;
-              background: #1e3a8a;
-              color: #fff;
-              border: none;
-              border-radius: 6px;
-              cursor: pointer;
-            "
-          >
-            ← Back to Upload
-          </button>
-        </a>
-      </div>
-    </div>
-  </body>
-</html> -->
-
-<!-- biqjqqijq -->
-<!-- <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Analysis Result — ARGUS</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='main.css') }}"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-      * {
-        font-family: "Inter", sans-serif;
-      }
-      body {
-        margin: 0;
-        background: #f8fafc;
-        min-height: 100vh;
-      }
-      .thumb {
-        border-radius: 16px;
-        transition: transform 0.3s;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
-      }
-      .thumb:hover {
-        transform: scale(1.02);
-      }
-      .faces-scroll img {
-        width: 80px;
-        height: 80px;
-        object-fit: cover;
-        border-radius: 12px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s;
-      }
-      .faces-scroll img:hover {
-        transform: scale(1.1);
-      }
-      .heatmap-grid {
-        display: grid;
-        grid-template-columns: repeat(20, 1fr);
-        gap: 1px;
-        max-width: 400px;
-        margin: 16px auto;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      }
-      .heatmap-grid div {
-        aspect-ratio: 1;
-        transition: all 0.2s ease;
-      }
-      .heatmap-grid div:hover {
-        transform: scale(1.1);
-        z-index: 10;
-        position: relative;
-      }
-      .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .status-authentic {
-        background: rgba(34, 197, 94, 0.2);
-        color: #22c55e;
-        border: 1px solid rgba(34, 197, 94, 0.3);
-      }
-      .status-suspicious {
-        background: rgba(245, 158, 11, 0.2);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-      }
-      .status-fake {
-        background: rgba(239, 68, 68, 0.2);
-        color: #ef4444;
-        border: 1px solid rgba(239, 68, 68, 0.3);
-      }
-      .file-type-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 12px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-      }
-      .file-type-image {
-        background: rgba(59, 130, 246, 0.2);
-        color: #3b82f6;
-      }
-      .file-type-video {
-        background: rgba(168, 85, 247, 0.2);
-        color: #a855f7;
-      }
-      .file-type-audio {
-        background: rgba(34, 197, 94, 0.2);
-        color: #22c55e;
-      }
-      .file-type-document {
-        background: rgba(245, 158, 11, 0.2);
-        color: #f59e0b;
-      }
-      .metric-card {
-        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-        border: 1px solid #e2e8f0;
-      }
-      .analysis-section {
-        background: white;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        margin-bottom: 16px;
-      }
-    </style>
-  </head>
-  <body class="bg-gray-100">
-    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 shadow-sm">
-      <div
-        class="container mx-auto px-6 py-4 flex justify-between items-center"
-      >
-        <div class="flex items-center gap-4">
-          <img
-            src="{{ url_for('static', filename='logo.png') }}"
-            alt="ARGUS"
-            class="w-12 h-12 rounded-xl shadow-lg"
-          />
-          <div>
-            <h1 class="text-2xl font-bold text-blue-600">ARGUS</h1>
-            <p class="text-sm text-gray-600">Analysis Result</p>
-          </div>
-        </div>
-        <nav class="flex items-center gap-6 text-gray-600">
-          <a href="/" class="hover:text-blue-600 font-medium">Home</a>
-          <a href="/chat" class="hover:text-blue-600 font-medium"
-            >AI Assistant</a
-          >
-          <a href="/dashboard" class="hover:text-blue-600 font-medium"
-            >Dashboard</a
-          >
-        </nav>
-      </div>
-    </header>
-
-    <div class="max-w-7xl mx-auto p-6">
-      <div class="text-center my-6">
-        <div class="mb-4">
-          <span
-            class="file-type-badge file-type-{{ result.file_type|default('unknown') }}"
-          >
-            {% if result.file_type == 'image' %} 📷 Image {% elif
-            result.file_type == 'video' %} 🎥 Video {% elif result.file_type ==
-            'audio' %} 🎵 Audio {% elif result.file_type == 'document' %} 📄
-            Document {% else %} 📁 {{ result.file_type|default('Unknown') }} {%
-            endif %}
-          </span>
-        </div>
-
-        {% set ai_prob_safe = result.ai_prob if result.ai_prob is not none else
-        0 %} {% set ai_prob_percent = (ai_prob_safe * 100) | round(1) %} {% if
-        ai_prob_percent < 30 %}
-        <div class="status-badge status-authentic">✅ Authentic Content</div>
-        {% elif ai_prob_percent < 70 %}
-        <div class="status-badge status-suspicious">⚠️ Suspicious Content</div>
-        {% else %}
-        <div class="status-badge status-fake">🚨 Potential Deepfake</div>
-        {% endif %}
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-8">
-     
-        <div class="bg-white rounded-2xl p-6 shadow-lg">
-          <h2 class="text-xl font-bold mb-4">
-            {% if result.file_type == 'image' %} Uploaded Image {% elif
-            result.file_type == 'video' %} Uploaded Video {% elif
-            result.file_type == 'audio' %} Uploaded Audio {% elif
-            result.file_type == 'document' %} Uploaded Document {% else %}
-            Uploaded File {% endif %}
-          </h2>
-
-          {% if result.thumbnail %}
-          <img
-            src="{{ result.thumbnail }}"
-            alt="Uploaded Media"
-            class="thumb mb-4 w-full"
-          />
-          {% elif result.sample_frame %}
-          <img
-            src="{{ result.sample_frame }}"
-            alt="Video Sample Frame"
-            class="thumb mb-4 w-full"
-          />
-          {% else %}
-          <div class="bg-gray-200 rounded-xl p-12 text-center mb-4">
-            {% if result.file_type == 'audio' %}
-            <div class="text-6xl mb-4">🎵</div>
-            <p class="text-gray-600">Audio File</p>
-            {% if result.duration %}
-            <p class="text-sm text-gray-500">
-              Duration: {{ result.duration|round(1) }}s
-            </p>
-            {% endif %} {% elif result.file_type == 'document' %}
-            <div class="text-6xl mb-4">📄</div>
-            <p class="text-gray-600">Document File</p>
-            {% else %}
-            <div class="text-6xl mb-4">📁</div>
-            <p class="text-gray-600">File Uploaded</p>
-            {% endif %}
-          </div>
-          {% endif %}
-
-          <div class="grid grid-cols-2 gap-4">
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">AI Probability</p>
-              <p class="text-xl font-bold">{{ ai_prob_percent }}%</p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Authenticity Score</p>
-              <p class="text-xl font-bold">
-                {{ result.score|default(0)|round(2) }}
-              </p>
-            </div>
-
-            {% if result.file_type == 'image' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Sharpness</p>
-              <p class="text-xl font-bold">
-                {{ result.sharpness|default(0)|round(1) }}
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">HF Energy</p>
-              <p class="text-xl font-bold">
-                {{ result.high_freq_energy|default(0)|round(1) }}
-              </p>
-            </div>
-            {% elif result.file_type == 'video' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Frame Count</p>
-              <p class="text-xl font-bold">
-                {{ result.frame_count|default(0) }}
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Deepfake Prob</p>
-              <p class="text-xl font-bold">
-                {{ (result.deepfake_prob|default(0) * 100)|round(1) }}%
-              </p>
-            </div>
-            {% elif result.file_type == 'audio' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Duration</p>
-              <p class="text-xl font-bold">
-                {{ result.duration|default(0)|round(1) }}s
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Sample Rate</p>
-              <p class="text-xl font-bold">
-                {{ result.sample_rate|default(0) }}Hz
-              </p>
-            </div>
-            {% elif result.file_type == 'document' %}
-            <div class="col-span-2 text-left mt-4">
-              <h3 class="text-lg font-semibold mb-2">
-                Document Forgery Analysis
-              </h3>
-              <p>
-                <b>Score (0=Fake — 1=Real):</b>
-                {{ result.score|default(0)|round(3) }}
-              </p>
-              <p>
-                <b>Text Tampering Detected:</b>
-                {{ 'Yes' if result.text_tamper else 'No' }}
-              </p>
-              <p>
-                <b>Metadata Tampering Detected:</b>
-                {{ 'Yes' if result.metadata_tamper else 'No' }}
-              </p>
-              {% if result.heatmap %}
-              <img
-                src="/{{ result.heatmap }}"
-                width="400"
-                alt="Forgery Heatmap"
-                class="rounded-xl my-3"
-              />
-              {% endif %} {% if result.ocr_text %}
-              <p><b>Extracted Text:</b></p>
-              <pre class="text-sm bg-gray-50 p-3 rounded-md overflow-x-auto">
-{{ result.ocr_text }}</pre
-              >
-              {% endif %}
-            </div>
-            {% endif %}
-          </div>
-
-          {% if result.faces and result.faces|length > 0 %}
-          <h3 class="text-lg font-semibold mt-6 mb-2">
-            Detected Faces ({{ result.faces|length }})
-          </h3>
-          <div class="faces-scroll flex gap-2 overflow-x-auto">
-            {% for f in result.faces %}
-            <img src="{{ f.crop }}" alt="Face {{ loop.index }}" />
-            {% endfor %}
-          </div>
-          {% if result.faces_boxed %}
-          <h4 class="text-md font-semibold mt-4 mb-2">Annotated Faces</h4>
-          <img
-            src="{{ result.faces_boxed }}"
-            alt="Annotated Faces"
-            class="w-full rounded-xl shadow-md"
-          />
-          {% endif %} {% endif %}
-        </div>
-      
-        <div class="bg-white rounded-2xl p-6 shadow-lg">
-          <h2 class="text-xl font-bold mb-4">
-            {% if result.file_type == 'image' %} Heatmap Analysis {% elif
-            result.file_type == 'video' %} Video Analysis {% elif
-            result.file_type == 'audio' %} Audio Analysis {% elif
-            result.file_type == 'document' %} Document Analysis {% else %}
-            Analysis Results {% endif %}
-          </h2>
-
-          {% if result.file_type == 'image' and result.heatmap_data %}
-          <div class="heatmap-grid mb-4">
-            {% for row in result.heatmap_data %} {% for val in row %} {% set
-            intensity = (val*100)|round %} {% if intensity < 20 %}
-            <div
-              style="background-color: #3b82f6"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 40 %}
-            <div
-              style="background-color: #60a5fa"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 60 %}
-            <div
-              style="background-color: #93c5fd"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 80 %}
-            <div
-              style="background-color: #fde68a"
-              title="{{ intensity }}%"
-            ></div>
-            {% else %}
-            <div
-              style="background-color: #dc2626"
-              title="{{ intensity }}%"
-            ></div>
-            {% endif %} {% endfor %} {% endfor %}
-          </div>
-
-          {% if result.heatmap_overlay %}
-          <h4 class="text-md font-semibold mb-2">Heatmap Overlay</h4>
-          <img
-            src="{{ result.heatmap_overlay }}"
-            alt="Heatmap Overlay"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% elif result.file_type == 'video' %} {% if result.plot
-          %}
-          <h4 class="text-md font-semibold mb-2">Frame Analysis</h4>
-          <img
-            src="{{ result.plot }}"
-            alt="Video Analysis"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% if result.deepfake_indicators %}
-          <h4 class="text-md font-semibold mb-2">Deepfake Indicators</h4>
-          <div class="space-y-2">
-            {% for indicator in result.deepfake_indicators %}
-            <div class="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
-              <span class="text-red-500">⚠️</span>
-              <span class="text-sm text-red-700"
-                >{{ indicator.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% elif result.file_type == 'audio' %} {% if
-          result.spec_plot %}
-          <h4 class="text-md font-semibold mb-2">Spectrogram</h4>
-          <img
-            src="{{ result.spec_plot }}"
-            alt="Audio Spectrogram"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% if result.synthesis_analysis and
-          result.synthesis_analysis.indicators %}
-          <h4 class="text-md font-semibold mb-2">Synthesis Indicators</h4>
-          <div class="space-y-2">
-            {% for indicator in result.synthesis_analysis.indicators %}
-            <div class="flex items-center gap-2 p-2 bg-orange-50 rounded-lg">
-              <span class="text-orange-500">🎵</span>
-              <span class="text-sm text-orange-700"
-                >{{ indicator.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% elif result.file_type == 'document' %} {% if
-          result.document_type %}
-          <h4 class="text-md font-semibold mb-2">Document Type</h4>
-          <div class="p-3 bg-blue-50 rounded-lg mb-4">
-            <span class="text-blue-700 font-medium"
-              >{{ result.document_type.replace('_', ' ').title() }}</span
-            >
-          </div>
-          {% endif %} {% if result.issues %}
-          <h4 class="text-md font-semibold mb-2">Detected Issues</h4>
-          <div class="space-y-2">
-            {% for issue in result.issues %}
-            <div class="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
-              <span class="text-red-500">❌</span>
-              <span class="text-sm text-red-700"
-                >{{ issue.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% endif %}
-
-          <h4 class="text-md font-semibold mb-2 mt-6">Analysis Explanation</h4>
-          <p class="text-gray-700">
-            {{ result.explanation|default("No explanation available.") }}
-          </p>
-          {% if result.basic_analysis %}
-          <div class="mt-6">
-            <h4 class="text-md font-semibold mb-2">Detailed Analysis</h4>
-            <div class="bg-gray-50 rounded-lg p-4">
-              <pre class="text-xs text-gray-600 overflow-x-auto">
-{{ result.basic_analysis|tojson(indent=2) }}</pre
-              >
-            </div>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </body>
-</html> -->
-
-<!-- <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Analysis Result — ARGUS</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='main.css') }}"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-      * {
-        font-family: "Inter", sans-serif;
-      }
-      body {
-        margin: 0;
-        background: #f8fafc;
-        min-height: 100vh;
-      }
-      .thumb {
-        border-radius: 16px;
-        transition: transform 0.3s;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
-      }
-      .thumb:hover {
-        transform: scale(1.02);
-      }
-      .faces-scroll img {
-        width: 80px;
-        height: 80px;
-        object-fit: cover;
-        border-radius: 12px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        transition: transform 0.3s;
-      }
-      .faces-scroll img:hover {
-        transform: scale(1.1);
-      }
-      .heatmap-grid {
-        display: grid;
-        grid-template-columns: repeat(20, 1fr);
-        gap: 1px;
-        max-width: 400px;
-        margin: 16px auto;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      }
-      .heatmap-grid div {
-        aspect-ratio: 1;
-        transition: all 0.2s ease;
-      }
-      .heatmap-grid div:hover {
-        transform: scale(1.1);
-        z-index: 10;
-        position: relative;
-      }
-      .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .status-authentic {
-        background: rgba(34, 197, 94, 0.2);
-        color: #22c55e;
-        border: 1px solid rgba(34, 197, 94, 0.3);
-      }
-      .status-suspicious {
-        background: rgba(245, 158, 11, 0.2);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-      }
-      .status-fake {
-        background: rgba(239, 68, 68, 0.2);
-        color: #ef4444;
-        border: 1px solid rgba(239, 68, 68, 0.3);
-      }
-      .file-type-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 12px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-      }
-      .file-type-image {
-        background: rgba(59, 130, 246, 0.2);
-        color: #3b82f6;
-      }
-      .file-type-video {
-        background: rgba(168, 85, 247, 0.2);
-        color: #a855f7;
-      }
-      .file-type-audio {
-        background: rgba(34, 197, 94, 0.2);
-        color: #22c55e;
-      }
-      .file-type-document {
-        background: rgba(245, 158, 11, 0.2);
-        color: #f59e0b;
-      }
-      .metric-card {
-        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-        border: 1px solid #e2e8f0;
-      }
-      .analysis-section {
-        background: white;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        margin-bottom: 16px;
-      }
-    </style>
-  </head>
-  <body class="bg-gray-100">
-    
-    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 shadow-sm">
-      <div
-        class="container mx-auto px-6 py-4 flex justify-between items-center"
-      >
-        <div class="flex items-center gap-4">
-          <img
-            src="{{ url_for('static', filename='logo.png') }}"
-            alt="ARGUS"
-            class="w-12 h-12 rounded-xl shadow-lg"
-          />
-          <div>
-            <h1 class="text-2xl font-bold text-blue-600">ARGUS</h1>
-            <p class="text-sm text-gray-600">Analysis Result</p>
-          </div>
-        </div>
-        <nav class="flex items-center gap-6 text-gray-600">
-          <a href="/" class="hover:text-blue-600 font-medium">Home</a>
-          <a href="/chat" class="hover:text-blue-600 font-medium"
-            >AI Assistant</a
-          >
-          <a href="/dashboard" class="hover:text-blue-600 font-medium"
-            >Dashboard</a
-          >
-        </nav>
-      </div>
-    </header>
-    
-    <div class="max-w-7xl mx-auto p-6">
-      <div class="text-center my-6">
-        <div class="mb-4">
-          <span
-            class="file-type-badge file-type-{{ result.file_type|default('unknown') }}"
-          >
-            {% if result.file_type == 'image' %} 📷 Image {% elif
-            result.file_type == 'video' %} 🎥 Video {% elif result.file_type ==
-            'audio' %} 🎵 Audio {% elif result.file_type == 'document' %} 📄
-            Document {% else %} 📁 {{ result.file_type|default('Unknown') }} {%
-            endif %}
-          </span>
-        </div>
-
-        {% set ai_prob_safe = result.ai_prob if result.ai_prob is not none else
-        0 %} {% set ai_prob_percent = (ai_prob_safe * 100) | round(1) %} {% if
-        ai_prob_percent < 30 %}
-        <div class="status-badge status-authentic">✅ Authentic Content</div>
-        {% elif ai_prob_percent < 70 %}
-        <div class="status-badge status-suspicious">⚠️ Suspicious Content</div>
-        {% else %}
-        <div class="status-badge status-fake">🚨 Potential Deepfake</div>
-        {% endif %}
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-8">
-        <div class="bg-white rounded-2xl p-6 shadow-lg">
-          <h2 class="text-xl font-bold mb-4">
-            {% if result.file_type == 'image' %} Uploaded Image {% elif
-            result.file_type == 'video' %} Uploaded Video {% elif
-            result.file_type == 'audio' %} Uploaded Audio {% elif
-            result.file_type == 'document' %} Uploaded Document {% else %}
-            Uploaded File {% endif %}
-          </h2>
-          {% if result.thumbnail %}
-          <img
-            src="{{ result.thumbnail }}"
-            alt="Uploaded Media"
-            class="thumb mb-4 w-full"
-          />
-          {% elif result.sample_frame %}
-          <img
-            src="{{ result.sample_frame }}"
-            alt="Video Sample Frame"
-            class="thumb mb-4 w-full"
-          />
-          {% else %}
-          <div class="bg-gray-200 rounded-xl p-12 text-center mb-4">
-            {% if result.file_type == 'audio' %}
-            <div class="text-6xl mb-4">🎵</div>
-            <p class="text-gray-600">Audio File</p>
-            {% if result.duration %}
-            <p class="text-sm text-gray-500">
-              Duration: {{ result.duration|round(1) }}s
-            </p>
-            {% endif %} {% elif result.file_type == 'document' %}
-            <div class="text-6xl mb-4">📄</div>
-            <p class="text-gray-600">Document File</p>
-            {% else %}
-            <div class="text-6xl mb-4">📁</div>
-            <p class="text-gray-600">File Uploaded</p>
-            {% endif %}
-          </div>
-          {% endif %}
-          <div class="grid grid-cols-2 gap-4">
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">AI Probability</p>
-              <p class="text-xl font-bold">{{ ai_prob_percent }}%</p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Authenticity Score</p>
-              <p class="text-xl font-bold">
-                {{ result.score|default(0)|round(2) }}
-              </p>
-            </div>
-
-            {% if result.file_type == 'image' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Sharpness</p>
-              <p class="text-xl font-bold">
-                {{ result.sharpness|default(0)|round(1) }}
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">HF Energy</p>
-              <p class="text-xl font-bold">
-                {{ result.high_freq_energy|default(0)|round(1) }}
-              </p>
-            </div>
-            {% elif result.file_type == 'video' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Frame Count</p>
-              <p class="text-xl font-bold">
-                {{ result.frame_count|default(0) }}
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Deepfake Prob</p>
-              <p class="text-xl font-bold">
-                {{ (result.deepfake_prob|default(0) * 100)|round(1) }}%
-              </p>
-            </div>
-            {% elif result.file_type == 'audio' %}
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Duration</p>
-              <p class="text-xl font-bold">
-                {{ result.duration|default(0)|round(1) }}s
-              </p>
-            </div>
-            <div class="text-center p-4 metric-card rounded-xl">
-              <p class="text-gray-500 text-sm">Sample Rate</p>
-              <p class="text-xl font-bold">
-                {{ result.sample_rate|default(0) }}Hz
-              </p>
-            </div>
-             {% if r.type == 'document' %}
-  <h3>Document Forgery Analysis</h3>
-  <p><b>Score (0=Fake — 1=Real):</b> {{ '%.3f'|format(r.score) }}</p>
-  <p><b>Text Tampering Detected:</b> {{ 'Yes' if r.text_tamper else 'No' }}</p>
-  <p><b>Metadata Tampering Detected:</b> {{ 'Yes' if r.metadata_tamper else 'No' }}</p>
-  {% if r.heatmap %}
-    <img src="/{{ r.heatmap }}" width="400" alt="Forgery Heatmap">
-  {% endif %}
-  <p><b>Extracted Text:</b></p>
-  <pre>{{ r.ocr_text }}</pre>
-{% endif %}
-
-          </div>
-          {% if result.faces and result.faces|length > 0 %}
-          <h3 class="text-lg font-semibold mt-6 mb-2">
-            Detected Faces ({{ result.faces|length }})
-          </h3>
-          <div class="faces-scroll flex gap-2 overflow-x-auto">
-            {% for f in result.faces %}
-            <img src="{{ f.crop }}" alt="Face {{ loop.index }}" />
-            {% endfor %}
-          </div>
-          {% if result.faces_boxed %}
-          <h4 class="text-md font-semibold mt-4 mb-2">Annotated Faces</h4>
-          <img
-            src="{{ result.faces_boxed }}"
-            alt="Annotated Faces"
-            class="w-full rounded-xl shadow-md"
-          />
-          {% endif %} {% endif %}
-        </div>
-        <div class="bg-white rounded-2xl p-6 shadow-lg">
-          <h2 class="text-xl font-bold mb-4">
-            {% if result.file_type == 'image' %} Heatmap Analysis {% elif
-            result.file_type == 'video' %} Video Analysis {% elif
-            result.file_type == 'audio' %} Audio Analysis {% elif
-            result.file_type == 'document' %} Document Analysis {% else %}
-            Analysis Results {% endif %}
-          </h2>
-
-          {% if result.file_type == 'image' and result.heatmap_data %}
-          <div class="heatmap-grid mb-4">
-            {% for row in result.heatmap_data %} {% for val in row %} {% set
-            intensity = (val*100)|round %} {% if intensity < 20 %}
-            <div
-              style="background-color: #3b82f6"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 40 %}
-            <div
-              style="background-color: #60a5fa"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 60 %}
-            <div
-              style="background-color: #93c5fd"
-              title="{{ intensity }}%"
-            ></div>
-            {% elif intensity < 80 %}
-            <div
-              style="background-color: #fde68a"
-              title="{{ intensity }}%"
-            ></div>
-            {% else %}
-            <div
-              style="background-color: #dc2626"
-              title="{{ intensity }}%"
-            ></div>
-            {% endif %} {% endfor %} {% endfor %}
-          </div>
-
-          {% if result.heatmap_overlay %}
-          <h4 class="text-md font-semibold mb-2">Heatmap Overlay</h4>
-          <img
-            src="{{ result.heatmap_overlay }}"
-            alt="Heatmap Overlay"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% elif result.file_type == 'video' %} {% if result.plot
-          %}
-          <h4 class="text-md font-semibold mb-2">Frame Analysis</h4>
-          <img
-            src="{{ result.plot }}"
-            alt="Video Analysis"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% if result.deepfake_indicators %}
-          <h4 class="text-md font-semibold mb-2">Deepfake Indicators</h4>
-          <div class="space-y-2">
-            {% for indicator in result.deepfake_indicators %}
-            <div class="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
-              <span class="text-red-500">⚠️</span>
-              <span class="text-sm text-red-700"
-                >{{ indicator.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% elif result.file_type == 'audio' %} {% if
-          result.spec_plot %}
-          <h4 class="text-md font-semibold mb-2">Spectrogram</h4>
-          <img
-            src="{{ result.spec_plot }}"
-            alt="Audio Spectrogram"
-            class="w-full rounded-xl shadow-md mb-4"
-          />
-          {% endif %} {% if result.synthesis_analysis and
-          result.synthesis_analysis.indicators %}
-          <h4 class="text-md font-semibold mb-2">Synthesis Indicators</h4>
-          <div class="space-y-2">
-            {% for indicator in result.synthesis_analysis.indicators %}
-            <div class="flex items-center gap-2 p-2 bg-orange-50 rounded-lg">
-              <span class="text-orange-500">🎵</span>
-              <span class="text-sm text-orange-700"
-                >{{ indicator.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% elif result.file_type == 'document' %} {% if
-          result.document_type %}
-          <h4 class="text-md font-semibold mb-2">Document Type</h4>
-          <div class="p-3 bg-blue-50 rounded-lg mb-4">
-            <span class="text-blue-700 font-medium"
-              >{{ result.document_type.replace('_', ' ').title() }}</span
-            >
-          </div>
-          {% endif %} {% if result.issues %}
-          <h4 class="text-md font-semibold mb-2">Detected Issues</h4>
-          <div class="space-y-2">
-            {% for issue in result.issues %}
-            <div class="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
-              <span class="text-red-500">❌</span>
-              <span class="text-sm text-red-700"
-                >{{ issue.replace('_', ' ').title() }}</span
-              >
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %} {% endif %}
-
-          <h4 class="text-md font-semibold mb-2 mt-6">Analysis Explanation</h4>
-          <p class="text-gray-700">
-            {{ result.explanation|default("No explanation available.") }}
-          </p>
-          {% if result.basic_analysis %}
-          <div class="mt-6">
-            <h4 class="text-md font-semibold mb-2">Detailed Analysis</h4>
-            <div class="bg-gray-50 rounded-lg p-4">
-              <pre class="text-xs text-gray-600 overflow-x-auto">
-{{ result.basic_analysis|tojson(indent=2) }}</pre
-              >
-            </div>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </body>
-</html> 
- -->
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Analysis Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis Result — ARGUS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+      html,
       body {
-        font-family: Arial, sans-serif;
-        margin: 20px;
-        background-color: #f7f7f7;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
+        font-family: "Inter", sans-serif;
+        background: #f4f7fb;
       }
-      .container {
-        max-width: 900px;
-        margin: auto;
+
+      header {
         background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
-      h1,
-      h2 {
-        color: #333;
+
+      header h1 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1e293b;
       }
+
+      nav a {
+        text-decoration: none;
+        color: #2563eb;
+        font-weight: 500;
+        margin-left: 1rem;
+        transition: 0.3s;
+      }
+
+      nav a:hover {
+        color: #1d4ed8;
+      }
+
+      main {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 2rem;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 1rem;
+        box-sizing: border-box;
+      }
+
+      .left-panel {
+        flex: 1 1 55%;
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .right-panel {
+        flex: 1 1 35%;
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        min-height: 400px;
+      }
+
+      h2,
+      h3 {
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+      }
+
+      p {
+        color: #475569;
+        line-height: 1.5;
+      }
+
+      .card {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1rem;
+      }
+
       img,
-      video,
-      audio {
+      canvas {
+        width: 100%;
         max-width: 100%;
-        margin-top: 10px;
+        border-radius: 12px;
+        display: block;
+      }
+
+      .metric-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .metric-card span {
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      button,
+      .download-btn {
+        background: #2563eb;
+        color: white;
+        padding: 0.6rem 1.2rem;
         border-radius: 8px;
+        border: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.3s ease;
       }
-      .section {
-        margin-bottom: 20px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #ddd;
+
+      button:hover,
+      .download-btn:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
       }
-      .error {
-        color: red;
-        font-weight: bold;
+
+      @media (max-width: 1024px) {
+        main {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .left-panel,
+        .right-panel {
+          width: 90%;
+        }
       }
-      pre {
-        background: #f0f0f0;
-        padding: 10px;
-        border-radius: 5px;
-        overflow-x: auto;
-      }
-      .label {
-        font-weight: bold;
+
+      @media (max-width: 768px) {
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 1rem;
+        }
+
+        nav {
+          margin-top: 0.5rem;
+        }
+
+        main {
+          gap: 1rem;
+        }
+
+        .left-panel,
+        .right-panel {
+          padding: 1rem;
+        }
+
+        button,
+        .download-btn {
+          width: 100%;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <h1>File Analysis Result</h1>
-
-      {% if result.error %}
-      <div class="section error">
-        <h2>Error</h2>
-        <p>{{ result.error }}</p>
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 shadow-sm z-50">
+      <div
+        class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-0"
+      >
+        <div class="flex items-center gap-3">
+          <img
+            src="{{ url_for('static', filename='logo.png') }}"
+            class="w-12 h-12 rounded-xl shadow-lg"
+          />
+          <div>
+            <h1 class="text-2xl font-bold text-blue-600">ARGUS</h1>
+            <p class="text-sm text-gray-600">Analysis Result</p>
+          </div>
+        </div>
+        <nav class="flex items-center gap-6 text-gray-700 flex-wrap">
+          <a href="/" class="hover:text-blue-600">Home</a>
+          <a href="/chat" class="hover:text-blue-600">AI Assistant</a>
+          <a href="/dashboard" class="hover:text-blue-600">Dashboard</a>
+        </nav>
       </div>
-      {% endif %}
+    </header>
 
-      <div class="section">
-        <h2>File Info</h2>
-        <p><span class="label">Filename:</span> {{ result.filename }}</p>
-        <p><span class="label">Type:</span> {{ result.file_type }}</p>
-      </div>
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- LEFT PANEL -->
+      <section class="bg-white p-6 rounded-2xl shadow-lg flex flex-col">
+        <h2 class="text-xl font-bold mb-3">
+          Uploaded {{ result.file_type|capitalize }}
+        </h2>
 
-      {% if result.thumbnail %}
-      <div class="section">
-        <h2>Thumbnail / Uploaded Preview</h2>
-        {% if result.file_type == 'video' %}
-        <video controls>
-          <source src="{{ result.thumbnail }}" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        {% elif result.file_type == 'audio' %}
-        <audio controls>
-          <source src="{{ result.thumbnail }}" type="audio/mpeg" />
-          Your browser does not support the audio tag.
-        </audio>
+        {% if result.thumbnail %}
+        <img
+          src="{{ result.thumbnail }}"
+          class="thumb w-full mb-4 object-contain max-h-96"
+        />
         {% else %}
-        <img src="{{ result.thumbnail }}" alt="Thumbnail" />
+        <p class="text-gray-500">No uploaded file available</p>
         {% endif %}
-      </div>
-      {% endif %} {% if result.preview_image %}
-      <div class="section">
-        <h2>Preview Image</h2>
-        <img src="{{ result.preview_image }}" alt="Preview Image" />
-      </div>
-      {% endif %} {% if result.faces %}
-      <div class="section">
-        <h2>Detected Faces</h2>
-        <p>{{ result.faces | length }} face(s) detected.</p>
-      </div>
-      {% endif %} {% if result.provenance %}
-      <div class="section">
-        <h2>Provenance Check</h2>
-        <pre>{{ result.provenance }}</pre>
-      </div>
-      {% endif %} {% if result.explainable_output %}
-      <div class="section">
-        <h2>Explainable Output</h2>
-        <pre>{{ result.explainable_output }}</pre>
-      </div>
-      {% endif %} {% if result.audio_emotion %}
-      <div class="section">
-        <h2>Audio Emotion Analysis</h2>
-        <pre>{{ result.audio_emotion }}</pre>
-      </div>
-      {% endif %} {% if result.voice_stress %}
-      <div class="section">
-        <h2>Voice Stress Score</h2>
-        <p>{{ result.voice_stress }}</p>
-      </div>
-      {% endif %} {% if result.lip_sync %}
-      <div class="section">
-        <h2>Lip Sync Score</h2>
-        <p>{{ result.lip_sync }}</p>
-      </div>
-      {% endif %} {% if result.explanation %}
-      <div class="section">
-        <h2>Explanation</h2>
-        <p>{{ result.explanation }}</p>
-      </div>
-      {% endif %}
-    </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="metric-card">
+            <p class="text-sm text-gray-500">AI Probability</p>
+            <p class="text-2xl font-bold">
+              {{ result.ai_prob|default(0)|round(1) }}%
+            </p>
+          </div>
+          <div class="metric-card">
+            <p class="text-sm text-gray-500">Combined Score</p>
+            <p class="text-2xl font-bold">
+              {{ result.score|default(0)|round(2) }}
+            </p>
+          </div>
+        </div>
+
+        {% if result.file_type == 'image' %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-3 text-gray-800">
+            Image Metrics
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="metric-card">
+              <p class="text-sm text-gray-500">Sharpness</p>
+              <p class="text-xl font-semibold">
+                {{ result.sharpness|default(0)|round(2) }}
+              </p>
+            </div>
+            <div class="metric-card">
+              <p class="text-sm text-gray-500">High Freq Energy</p>
+              <p class="text-xl font-semibold">
+                {{ result.high_freq_energy|default(0)|round(2) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {% if result.faces %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg text-gray-800 mb-2">
+            Detected Faces ({{ result.face_count|default(0) }})
+          </h3>
+          <div class="faces-scroll flex overflow-x-auto">
+            {% for f in result.faces %}
+            <img src="{{ f.crop }}" alt="face {{ loop.index }}" />
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %} {% if result.faces_boxed %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Annotated Detection
+          </h3>
+          <img
+            src="{{ result.faces_boxed }}"
+            class="rounded-xl shadow-md w-full object-contain"
+          />
+        </div>
+        {% endif %} {% if result.heatmap_image %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Forgery Heatmap
+          </h3>
+          <img
+            src="{{ result.heatmap_image }}"
+            class="rounded-xl shadow-md w-full object-contain"
+          />
+        </div>
+        {% endif %} {% if result.heatmap_overlay %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Heatmap Overlay
+          </h3>
+          <img
+            src="{{ result.heatmap_overlay }}"
+            class="rounded-xl shadow-md w-full object-contain"
+          />
+        </div>
+        {% endif %} {% endif %} {% if result.file_type == 'video' %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Frame-by-Frame Authenticity
+          </h3>
+          <canvas id="videoChart" class="w-full" height="120"></canvas>
+        </div>
+        {% endif %} {% if result.file_type == 'document' %}
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Document Analysis
+          </h3>
+          {% if result.text_tamper is defined %}
+          <p>
+            <b>Text Tampering:</b> {{ 'Yes' if result.text_tamper else 'No' }}
+          </p>
+          {% endif %} {% if result.metadata_tamper is defined %}
+          <p>
+            <b>Metadata Tampering:</b> {{ 'Yes' if result.metadata_tamper else
+            'No' }}
+          </p>
+          {% endif %} {% if result.ocr_text %}
+          <pre
+            class="bg-gray-50 rounded-md p-3 text-sm mt-2 text-gray-700 overflow-x-auto"
+          >
+{{ result.ocr_text }}</pre
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- RIGHT PANEL -->
+      <section class="bg-white p-6 rounded-2xl shadow-lg flex flex-col">
+        <h2 class="text-xl font-bold mb-3">AI Analysis Summary</h2>
+        <div id="ai-summary" class="ai-box flex-1 overflow-auto">
+          {{ result.summary|default("No summary available") }}
+        </div>
+
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Analysis Explanation
+          </h3>
+          <p class="text-gray-700">
+            {{ result.explanation|default("No explanation available") }}
+          </p>
+        </div>
+
+        <div class="mt-6">
+          <h3 class="font-semibold text-lg mb-2 text-gray-800">
+            Real-time AI Probability Gauge
+          </h3>
+          <canvas id="aiGauge" class="w-full" height="120"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+          // Typing animation for summary
+          const el = document.getElementById("ai-summary");
+          const text = {{ (result.summary|default("No summary available"))|tojson|safe }};
+          let i = 0;
+          function type(){ if(i<text.length){ el.textContent+=text.charAt(i); i++; setTimeout(type,25);} }
+          type();
+
+          // Video chart
+          {% if result.file_type == 'video' and result.frame_scores %}
+          const vctx = document.getElementById("videoChart");
+          new Chart(vctx,{
+              type:'line',
+              data:{
+                  labels: {{ result.frame_labels|default([])|tojson|safe }},
+                  datasets:[{
+                      label:'Frame Authenticity',
+                      data: {{ result.frame_scores|default([])|tojson|safe }},
+                      borderColor:'#3b82f6',
+                      backgroundColor:'rgba(59,130,246,0.2)',
+                      tension:0.3, fill:true
+                  }]
+              },
+              options:{ scales:{ y:{ beginAtZero:true, max:1 } } }
+          });
+          {% endif %}
+
+          // AI probability gauge
+          const gaugeCtx = document.getElementById("aiGauge");
+          new Chart(gaugeCtx, {
+              type: 'doughnut',
+              data: {
+                  labels: ['AI Probability','Remaining'],
+                  datasets: [{
+                      data: [{{ result.ai_prob|default(0)|round(2) }}, 100-{{ result.ai_prob|default(0)|round(2) }}],
+                      backgroundColor: ['#ef4444','#e5e7eb'],
+                      borderWidth: 0
+                  }]
+              },
+              options: { rotation: -90, circumference: 180, cutout: '70%', plugins: { legend:{ display:false } } }
+          });
+      });
+    </script>
   </body>
 </html>
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis Result — ARGUS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { font-family: "Inter", sans-serif; }
+body { background: radial-gradient(circle at top left, #eef2ff, #f8fafc); min-height: 100vh; margin: 0; }
+.thumb { border-radius: 16px; box-shadow: 0 12px 24px rgba(0,0,0,0.2); transition: transform 0.3s; }
+.thumb:hover { transform: scale(1.02); }
+.faces-scroll img { width: 80px; height: 80px; border-radius: 12px; margin-right: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.metric-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; text-align: center; }
+.status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 600; margin-top: 8px; }
+.status-authentic { background: rgba(34,197,94,0.2); color: #22c55e; }
+.status-suspicious { background: rgba(245,158,11,0.2); color: #f59e0b; }
+.status-fake { background: rgba(239,68,68,0.2); color: #ef4444; }
+.ai-box { background: rgba(0,0,0,0.75); color: #e0f2fe; border-left: 4px solid #60a5fa; padding: 1rem; border-radius: 8px; margin-top: 1rem; white-space: pre-wrap; }
+.download-btn { background: #3b82f6; color: white; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; margin-top: 0.5rem; display: inline-block; }
+.download-btn:hover { background: #2563eb; }
+</style>
+</head>
+<body>
+<header class="bg-white/90 backdrop-blur-md sticky top-0 shadow-sm">
+<div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+<div class="flex items-center gap-3">
+<img src="{{ url_for('static', filename='logo.png') }}" class="w-12 h-12 rounded-xl shadow-lg" />
+<div>
+<h1 class="text-2xl font-bold text-blue-600">ARGUS</h1>
+<p class="text-sm text-gray-600">Analysis Result</p>
+</div>
+</div>
+<nav class="flex items-center gap-6 text-gray-700">
+<a href="/" class="hover:text-blue-600">Home</a>
+<a href="/chat" class="hover:text-blue-600">AI Assistant</a>
+<a href="/dashboard" class="hover:text-blue-600">Dashboard</a>
+</nav>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto p-6 grid md:grid-cols-2 gap-8">
+<section class="bg-white p-6 rounded-2xl shadow-lg">
+<h2 class="text-xl font-bold mb-3">Uploaded {{ result.file_type|capitalize }}</h2>
+
+{% if result.thumbnail %}
+<img src="{{ result.thumbnail }}" class="thumb w-full mb-4" />
+{% else %}
+<p class="text-gray-500">No uploaded file available</p>
+{% endif %}
+
+{% if result.ai_prob is defined %}
+{% if result.ai_prob < 20 %}
+<span class="status-badge status-authentic">Authentic</span>
+{% elif result.ai_prob < 60 %}
+<span class="status-badge status-suspicious">Suspicious</span>
+{% else %}
+<span class="status-badge status-fake">Fake</span>
+{% endif %}
+{% endif %}
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+<div class="metric-card">
+<p class="text-sm text-gray-500">AI Probability</p>
+<p class="text-2xl font-bold">{{ result.ai_prob|default(0)|round(1) }}%</p>
+</div>
+<div class="metric-card">
+<p class="text-sm text-gray-500">Combined Score</p>
+<p class="text-2xl font-bold">{{ result.score|default(0)|round(2) }}</p>
+</div>
+</div>
+
+{% if result.file_type == 'image' %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-3 text-gray-800">Image Metrics</h3>
+<div class="grid grid-cols-2 gap-4">
+<div class="metric-card"><p class="text-sm text-gray-500">Sharpness</p><p class="text-xl font-semibold">{{ result.sharpness|default(0)|round(2) }}</p></div>
+<div class="metric-card"><p class="text-sm text-gray-500">High Freq Energy</p><p class="text-xl font-semibold">{{ result.high_freq_energy|default(0)|round(2) }}</p></div>
+</div>
+</div>
+
+{% if result.faces %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg text-gray-800 mb-2">Detected Faces ({{ result.face_count|default(0) }})</h3>
+<div class="faces-scroll flex overflow-x-auto">
+{% for f in result.faces %}
+<img src="{{ f.crop }}" alt="face {{ loop.index }}">
+{% endfor %}
+</div>
+</div>
+{% endif %}
+
+{% if result.faces_boxed %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Annotated Detection</h3>
+<img src="{{ result.faces_boxed }}" class="rounded-xl shadow-md w-full">
+</div>
+{% endif %}
+
+{% if result.heatmap_image %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Forgery Heatmap</h3>
+<img src="{{ result.heatmap_image }}" class="rounded-xl shadow-md w-full">
+</div>
+{% endif %}
+
+{% if result.heatmap_overlay %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Heatmap Overlay</h3>
+<img src="{{ result.heatmap_overlay }}" class="rounded-xl shadow-md w-full">
+</div>
+{% endif %}
+
+{% endif %}
+
+{% if result.file_type == 'video' %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Frame-by-Frame Authenticity</h3>
+<canvas id="videoChart" height="120"></canvas>
+</div>
+{% endif %}
+
+{% if result.file_type == 'document' %}
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Document Analysis</h3>
+{% if result.text_tamper is defined %}<p><b>Text Tampering:</b> {{ 'Yes' if result.text_tamper else 'No' }}</p>{% endif %}
+{% if result.metadata_tamper is defined %}<p><b>Metadata Tampering:</b> {{ 'Yes' if result.metadata_tamper else 'No' }}</p>{% endif %}
+{% if result.ocr_text %}
+<pre class="bg-gray-50 rounded-md p-3 text-sm mt-2 text-gray-700 overflow-x-auto">{{ result.ocr_text }}</pre>
+<a href="{{ url_for('download_ocr', filename=result.filename) }}" class="download-btn">Download OCR Text</a>
+{% endif %}
+{% if result.preview_image %}
+<a href="{{ result.preview_image }}" download class="download-btn">Download Preview Image</a>
+{% endif %}
+</div>
+{% endif %}
+</section>
+
+<section class="bg-white p-6 rounded-2xl shadow-lg">
+<h2 class="text-xl font-bold mb-3">AI Analysis Summary</h2>
+<div id="ai-summary" class="ai-box">{{ result.summary|default("No summary available") }}</div>
+
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Analysis Explanation</h3>
+<p class="text-gray-700">{{ result.explanation|default("No explanation available") }}</p>
+</div>
+
+<div class="mt-6">
+<h3 class="font-semibold text-lg mb-2 text-gray-800">Real-time AI Probability Gauge</h3>
+<canvas id="aiGauge" height="120"></canvas>
+</div>
+</section>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Typing animation for explanation
+    const el = document.getElementById("ai-summary");
+    const text = {{ (result.summary|default("No summary available"))|tojson|safe }};
+    let i = 0; function type(){ if(i<text.length){ el.textContent+=text.charAt(i); i++; setTimeout(type,25);} }
+    type();
+
+    // Video chart
+    {% if result.file_type == 'video' and result.frame_scores %}
+    const vctx = document.getElementById("videoChart");
+    new Chart(vctx,{
+        type:'line',
+        data:{
+            labels: {{ result.frame_labels|default([])|tojson|safe }},
+            datasets:[{
+                label:'Frame Authenticity',
+                data: {{ result.frame_scores|default([])|tojson|safe }},
+                borderColor:'#3b82f6',
+                backgroundColor:'rgba(59,130,246,0.2)',
+                tension:0.3, fill:true
+            }]
+        },
+        options:{ scales:{ y:{ beginAtZero:true, max:1 } } }
+    });
+    {% endif %}
+
+    // Real-time AI probability gauge
+    const gaugeCtx = document.getElementById("aiGauge");
+    new Chart(gaugeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['AI Probability','Remaining'],
+            datasets: [{
+                data: [{{ result.ai_prob|default(0)|round(2) }}, 100-{{ result.ai_prob|default(0)|round(2) }}],
+                backgroundColor: ['#ef4444','#e5e7eb'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            rotation: -90,
+            circumference: 180,
+            cutout: '70%',
+            plugins: { legend:{ display:false } }
+        }
+    });
+
+});
+</script>
+</body>
+</html> -->
